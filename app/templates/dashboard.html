@@ -264,7 +264,7 @@ footer{margin-top:36px;text-align:center;font-size:.8rem;color:var(--faint)}
         </form>
         {% if request.GET.search %}<a class="clear" href="{% url 'dashboard' %}">Hamoos pesquiza</a>{% endif %}
         <a href="{% url 'print_todos_kartaun' %}{% if request.GET.search %}?search={{ request.GET.search|urlencode }}{% endif %}" target="_blank" rel="noopener" class="btn btn-sm btn-soft">
-          <i class="fa-solid fa-print"></i> Print kartaun
+          <i class="fa-solid fa-eye"></i> Haree kartaun hotu
         </a>
       </div>
     </div>
