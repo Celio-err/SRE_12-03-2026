@@ -25,6 +25,11 @@
             border-color: #3b82f6 !important;
             box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2) !important;
         }
+        input[type="file"] {
+            height: auto !important;
+            padding: 0.55rem 0.85rem !important;
+            font-size: 0.78rem !important;
+        }
     </style>
 </head>
 <body class="bg-gray-50 min-h-screen flex items-center justify-center p-6">
@@ -44,13 +49,13 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 {% for field in form %}
+                {% if field.name != 'foto' %}
                 <div class="flex flex-col space-y-2">
                     <label for="{{ field.id_for_label }}" class="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">
                         {{ field.label }}
                     </label>
                     <div class="w-full">
                         {% if field.name == 'sexu' or field.name == 'data_moris' or field.name == 'departamentu' %}
-                            {# Menggunakan default widget Django agar format Select/Choices muncul otomatis #}
                             {{ field }}
                         {% else %}
                             <input type="{{ field.field.widget.input_type }}" 
@@ -61,14 +66,26 @@
                                    {% if field.field.required %}required{% endif %}>
                         {% endif %}
                     </div>
-                </div> 
+                </div>
+                {% endif %}
                 {% endfor %}
 
                 <div class="md:col-span-2 flex flex-col items-center p-6 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200 space-y-4">
                     <label class="text-xs font-bold text-gray-500 uppercase tracking-wider">
-                        {% if edit_mode %}Atuáliza Foto{% else %}Foto Estudante (Live) <span class="text-red-500">*</span>{% endif %}
+                        {% if edit_mode %}Atuáliza Foto{% else %}Foto Estudante (Upload File ka Kamera) <span class="text-red-500">*</span>{% endif %}
                     </label>
 
+                    <!-- Opsi Upload File -->
+                    <div class="w-full max-w-md space-y-1">
+                        <label for="file-upload" class="block text-[11px] font-semibold text-gray-600">
+                            <i class="fa-solid fa-upload mr-1 text-blue-600"></i> Upload Foto husi Ficheiru:
+                        </label>
+                        <input type="file" name="foto" id="file-upload" accept="image/*" class="!bg-white border-blue-200">
+                    </div>
+
+                    <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">— KA —</div>
+
+                    <!-- Opsi Kamera Langsung -->
                     <div class="w-full max-w-xs">
                         <select id="videoSource" class="!h-[35px] !text-[11px] !py-0 !bg-white border-blue-200 shadow-sm">
                             <option value="">Hili Kamera...</option>
@@ -102,7 +119,7 @@
                     <input type="hidden" name="image_data" id="image_data">
                     
                     {% if edit_mode %}
-                    <p class="text-[10px] text-gray-400 italic">Bainhira la kaptura imagem foun, foto atual sei rai nafatin.</p>
+                    <p class="text-[10px] text-gray-400 italic">Bainhira la upload ka kaptura imagem foun, foto atual sei rai nafatin.</p>
                     {% endif %}
                 </div>
             </div> 
@@ -127,16 +144,41 @@
     const click_btn = document.getElementById('click-photo');
     const preview = document.getElementById('photo-preview');
     const image_input = document.getElementById('image_data');
+    const file_upload = document.getElementById('file-upload');
     const videoSelect = document.getElementById('videoSource');
     let currentStream;
 
-    // Validasi sebelum submit
+    // Jika pilih file dari perangkat, kosongkan hasil kamera & tampilkan preview
+    file_upload.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            image_input.value = '';
+            stopMediaTracks();
+            video.classList.add('hidden');
+            click_btn.classList.add('hidden');
+            start_btn.classList.remove('hidden');
+
+            const oldPhoto = document.getElementById('old-photo-container');
+            if (oldPhoto) oldPhoto.classList.add('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+
+   
     form_el.addEventListener('submit', function(e) {
         {% if not edit_mode %}
-        if (!image_input.value) {
+        const hasCameraPhoto = Boolean(image_input.value);
+        const hasUploadedFile = Boolean(file_upload && file_upload.files && file_upload.files.length > 0);
+
+        if (!hasCameraPhoto && !hasUploadedFile) {
             e.preventDefault();
-            alert("Favor, kaptura foto estudante nian antes rai dadus!");
-            document.getElementById('videoSource').scrollIntoView({ behavior: 'smooth' });
+            alert("Favor, upload foto ka kaptura foto estudante nian antes rai dadus!");
+            file_upload.scrollIntoView({ behavior: 'smooth' });
         }
         {% endif %}
     });
@@ -144,10 +186,10 @@
     function stopMediaTracks() {
         if (currentStream) {
             currentStream.getTracks().forEach(track => track.stop());
+            currentStream = null;
         }
     }
 
-    // Fungsi untuk memperbarui daftar kamera yang tersedia di dropdown
     async function updateDeviceList() {
         try {
             const devices = await navigator.mediaDevices.enumerateDevices();
@@ -173,7 +215,6 @@
     async function startCamera(deviceId) {
         stopMediaTracks();
         
-        // Buat constraints secara kondisional agar tidak error jika deviceId kosong
         const videoConstraints = deviceId ? { deviceId: { exact: deviceId } } : true;
         const constraints = {
             video: videoConstraints,
@@ -185,7 +226,6 @@
             currentStream = stream;
             video.srcObject = stream;
             
-            // Perbarui daftar kamera setelah izin diberikan (agar label nama kamera muncul)
             await updateDeviceList();
 
             const oldPhoto = document.getElementById('old-photo-container');
@@ -196,12 +236,16 @@
             video.classList.remove('hidden');
             preview.classList.add('hidden');
         } catch (err) {
-            console.error(err);
-            alert("Kamera la bele loke: " + (err.message || err));
+            console.error("Error Kamera:", err);
+            if (deviceId) {
+                console.warn("Mencoba membuka kamera default...");
+                startCamera("");
+            } else {
+                alert("Kamera la bele loke: " + (err.message || err));
+            }
         }
     }
 
-    // Event Listeners
     start_btn.addEventListener('click', () => startCamera(videoSelect.value));
     
     videoSelect.addEventListener('change', () => {
@@ -211,6 +255,9 @@
     });
 
     click_btn.addEventListener('click', function() {
+
+        if (file_upload) file_upload.value = '';
+
         canvas.width = video.videoWidth || 640;
         canvas.height = video.videoHeight || 480;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -221,43 +268,6 @@
         image_input.value = data_url;
         click_btn.innerHTML = '<i class="fa-solid fa-sync mr-1"></i> KAPTURA FILA';
     });
-
-    async function startCamera(deviceId) {
-    stopMediaTracks();
-    
-    // Gunakan constraint dasar tanpa memaksa resolusi tinggi agar inisialisasi lebih cepat
-    const videoConstraints = deviceId ? { deviceId: { exact: deviceId } } : true;
-    const constraints = {
-        video: videoConstraints,
-        audio: false
-    };
-
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia(constraints);
-        currentStream = stream;
-        video.srcObject = stream;
-        
-        await updateDeviceList();
-
-        const oldPhoto = document.getElementById('old-photo-container');
-        if (oldPhoto) oldPhoto.classList.add('hidden');
-
-        start_btn.classList.add('hidden');
-        click_btn.classList.remove('hidden');
-        video.classList.remove('hidden');
-        preview.classList.add('hidden');
-    } catch (err) {
-        console.error("Error Kamera:", err);
-        
-        // Jika error terjadi karena deviceId spesifik bermasalah, coba panggil kamera default
-        if (deviceId) {
-            console.warn("Mencoba membuka kamera default...");
-            startCamera(""); 
-        } else {
-            alert("Kamera la bele loke: " + (err.message || err));
-        }
-    }
-}
-</script>
+    </script>
 </body>
 </html>

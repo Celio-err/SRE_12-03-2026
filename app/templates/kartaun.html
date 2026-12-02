@@ -18,11 +18,53 @@
     body {
       min-height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       background-color: #f2f4f8;
       font-family: 'Poppins', sans-serif;
       padding: 20px;
+      gap: 16px;
+    }
+
+    /* Bar tombol aksi (tidak ikut tercetak) */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-back {
+      background-color: #e6ecf5;
+      color: #122136;
+    }
+
+    .btn-back:hover {
+      background-color: #d6e0ee;
+    }
+
+    .btn-print {
+      background-color: #1663b2;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(22, 99, 178, 0.25);
+    }
+
+    .btn-print:hover {
+      background-color: #114e8d;
     }
 
     /* Ukuran standar ID Card (CR80 proporsional: 340px x 540px) */
@@ -198,7 +240,7 @@
 
     .info-table td.label {
       font-weight: 700;
-      width: 118px; /* Disesuaikan untuk label bahasa Tetum */
+      width: 118px;
       white-space: nowrap;
     }
 
@@ -218,6 +260,9 @@
         background: none;
         padding: 0;
       }
+      .action-bar {
+        display: none !important;
+      }
       .id-card {
         box-shadow: none;
         -webkit-print-color-adjust: exact;
@@ -227,6 +272,12 @@
   </style>
 </head>
 <body>
+
+  <!-- Tombol Aksi (Tidak ikut tercetak) -->
+  <div class="action-bar">
+    <a href="{% url 'dashboard' %}" class="btn btn-back">Fila ba Dashboard</a>
+    <button type="button" onclick="window.print()" class="btn btn-print">Imprimi Kartaun</button>
+  </div>
 
   <div class="id-card">
     <!-- Bentuk Dekoratif -->
@@ -241,7 +292,6 @@
     <div class="content">
       <!-- Logo & Nama Instansi/Sekolah -->
       <div class="brand-header">
-        <!-- Ganti dengan path logo static Anda jika ada -->
         <img src="{% static 'images/logo.png' %}" alt="Logo" onerror="this.style.display='none'">
         <div class="brand-text">
           Kartaun<br>Identidade
