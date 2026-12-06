@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="id">
+<html lang="tet">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -110,9 +110,32 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 5.5mm 5mm 7mm;
+      padding: 4mm 4.5mm 6mm;
       break-inside: avoid;
       page-break-inside: avoid;
+    }
+
+    /* --- Background Watermark Logo UNTL (diperbesar & pas di tengah) --- */
+    .bg-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 74mm;
+      height: 74mm;
+      transform: translate(-50%, -50%);
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bg-watermark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: contrast(1.15);
     }
 
     /* --- Elemen Dekoratif Geometris --- */
@@ -120,19 +143,19 @@
       position: absolute;
       top: 0;
       left: 0;
-      width: 6.5mm;
-      height: 64mm;
+      width: 6mm;
+      height: 62mm;
       background-color: #1663b2;
       clip-path: polygon(0 0, 100% 0, 100% 89%, 0 100%);
-      z-index: 1;
+      z-index: 2;
     }
 
     .shape-top-left {
       position: absolute;
       top: 0;
       left: 0;
-      width: 18mm;
-      height: 18mm;
+      width: 17mm;
+      height: 17mm;
       background-color: #4a89c8;
       opacity: 0.85;
       clip-path: polygon(0 0, 100% 0, 0 100%);
@@ -141,39 +164,41 @@
 
     .curve-right {
       position: absolute;
-      top: 15mm;
+      top: 16mm;
       right: -11mm;
-      width: 33mm;
-      height: 26mm;
-      border-bottom: 1.5mm solid rgba(114, 172, 230, 0.55);
-      border-left: 1.5mm solid transparent;
+      width: 32mm;
+      height: 25mm;
+      border-bottom: 1.4mm solid rgba(114, 172, 230, 0.5);
+      border-left: 1.4mm solid transparent;
       border-radius: 50%;
       transform: rotate(18deg);
       pointer-events: none;
+      z-index: 1;
     }
 
     .curve-left-bottom {
       position: absolute;
-      bottom: 10mm;
+      bottom: 9mm;
       left: -11mm;
       width: 28mm;
-      height: 24mm;
-      border-top: 1.5mm solid rgba(114, 172, 230, 0.55);
-      border-right: 1.5mm solid transparent;
+      height: 23mm;
+      border-top: 1.4mm solid rgba(114, 172, 230, 0.5);
+      border-right: 1.4mm solid transparent;
       border-radius: 50%;
       transform: rotate(22deg);
       pointer-events: none;
+      z-index: 1;
     }
 
     .shape-bottom-right {
       position: absolute;
-      bottom: 5.5mm;
+      bottom: 5mm;
       right: 0;
-      width: 13mm;
-      height: 13mm;
+      width: 12mm;
+      height: 12mm;
       background-color: #5592ce;
       clip-path: polygon(100% 0, 0 100%, 100% 100%);
-      z-index: 1;
+      z-index: 2;
     }
 
     .shape-bottom-bar {
@@ -181,7 +206,7 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 5.5mm;
+      height: 5mm;
       background-color: #1663b2;
       z-index: 2;
     }
@@ -196,34 +221,60 @@
       align-items: center;
     }
 
-    .brand-header {
+    /* Header UNTL / FECT */
+    .card-header {
+      width: 100%;
       display: flex;
       align-items: center;
-      gap: 2.2mm;
-      margin-bottom: 4mm;
+      justify-content: center;
+      gap: 2mm;
+      padding-bottom: 1.8mm;
+      margin-bottom: 2.5mm;
+      border-bottom: 0.35mm solid #dce5f2;
     }
 
-    .brand-header img {
+    .card-header img {
       width: 8mm;
       height: 8mm;
       object-fit: contain;
+      flex-shrink: 0;
     }
 
-    .brand-text {
-      font-size: 8.5pt;
-      font-weight: 700;
+    .header-titles {
+      text-align: left;
       line-height: 1.15;
-      color: #122136;
     }
 
+    .header-univ {
+      font-size: 6.8pt;
+      font-weight: 700;
+      color: #122136;
+      text-transform: uppercase;
+      letter-spacing: 0.15px;
+    }
+
+    .header-sub {
+      font-size: 5.6pt;
+      font-weight: 600;
+      color: #1663b2;
+      text-transform: uppercase;
+    }
+
+    .header-card-type {
+      font-size: 5.4pt;
+      font-weight: 500;
+      color: #5a677a;
+    }
+
+    /* Foto Profil */
     .photo-frame {
-      width: 31mm;
-      height: 35mm;
-      background-color: #d6dae0;
-      border: 1mm solid #ffffff;
+      width: 24mm;
+      height: 27mm;
+      background-color: rgba(214, 218, 224, 0.85);
+      border: 0.8mm solid #ffffff;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
       overflow: hidden;
-      margin-bottom: 3.5mm;
+      margin-bottom: 2mm;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -238,45 +289,47 @@
     }
 
     .photo-placeholder {
-      font-size: 7.5pt;
+      font-size: 6.8pt;
       color: #5a677a;
       text-align: center;
-      padding: 2mm;
+      padding: 1.5mm;
     }
 
+    /* Nama Mahasiswa */
     .employee-name {
-      font-size: 11.5pt;
+      font-size: 10pt;
       font-weight: 700;
       color: #122136;
       letter-spacing: -0.2px;
-      margin-bottom: 3.5mm;
+      margin-bottom: 2mm;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.15;
       max-width: 100%;
     }
 
+    /* Tabel Detail Informasi */
     .info-table {
       width: 100%;
-      padding-left: 3.5mm;
+      padding-left: 2.5mm;
       border-collapse: collapse;
     }
 
     .info-table td {
-      font-size: 7.8pt;
-      padding: 1.1mm 0;
+      font-size: 6.8pt;
+      padding: 0.7mm 0;
       color: #122136;
       vertical-align: top;
-      line-height: 1.25;
+      line-height: 1.18;
     }
 
     .info-table td.label {
       font-weight: 700;
-      width: 28mm;
+      width: 26mm;
       white-space: nowrap;
     }
 
     .info-table td.colon {
-      width: 2.5mm;
+      width: 2mm;
       font-weight: 500;
     }
 
@@ -334,6 +387,12 @@
         print-color-adjust: exact;
       }
 
+      .bg-watermark,
+      .card-header img {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
       .cards-container .id-card:nth-child(4n) {
         break-after: page;
         page-break-after: always;
@@ -351,11 +410,12 @@
   <!-- Toolbar Kontrol (Tidak ikut tercetak) -->
   <div class="toolbar">
     <div class="toolbar-info">
-      <h1>Pré-visualizasaun Kartaun Estudante</h1>
+      <h1>Pré-visualizasaun Kartaun Estudante (4 Kartaun / A4)</h1>
       <p>Total kartaun atu imprime: <strong>{{ estudantes|length }}</strong></p>
     </div>
     <div class="toolbar-actions">
-      <button type="button" onclick="window.print()" class="btn btn-print">Imprimi Kartaun</button>
+      <a href="{% url 'dashboard' %}" class="btn btn-back">← Fila ba Dashboard</a>
+      <button type="button" onclick="window.print()" class="btn btn-print">🖨️ Imprimi Kartaun</button>
     </div>
   </div>
 
@@ -363,6 +423,12 @@
   <div class="cards-container">
     {% for estudante in estudantes %}
       <div class="id-card">
+        <!-- Background Watermark Logo UNTL -->
+        <div class="bg-watermark">
+          <img src="{% static 'UNTL-1.png' %}" alt="Logo UNTL" onerror="this.style.display='none'">
+        </div>
+
+        <!-- Bentuk Dekoratif -->
         <div class="shape-left-bar"></div>
         <div class="shape-top-left"></div>
         <div class="curve-right"></div>
@@ -371,13 +437,17 @@
         <div class="shape-bottom-bar"></div>
 
         <div class="content">
-          <div class="brand-header">
-            <img src="{% static 'images/logo.png' %}" alt="Logo" onerror="this.style.display='none'">
-            <div class="brand-text">
-              Kartaun<br>Identidade
+          <!-- Header Instansi / UNTL -->
+          <div class="card-header">
+            <img src="{% static 'UNTL-1.png' %}" alt="Logo UNTL" onerror="this.style.display='none'">
+            <div class="header-titles">
+              <div class="header-univ">Universidade Nacional Timor Lorosa'e</div>
+              <div class="header-sub">Faculdade Engenharia, Ciências e Tecnologia</div>
+              <div class="header-card-type">Kartaun Identidade Estudante</div>
             </div>
           </div>
 
+          <!-- Foto Profil Dinamis -->
           <div class="photo-frame">
             {% if estudante.foto %}
               <img src="{{ estudante.foto.url }}" alt="{{ estudante.naran }}" />
@@ -386,13 +456,15 @@
             {% endif %}
           </div>
 
+          <!-- 1. Naran Lengkap -->
           <h2 class="employee-name">{{ estudante.naran }}</h2>
 
+          <!-- Detail Data dari models.py sesuai urutan -->
           <table class="info-table">
             <tr>
-              <td class="label">Departamentu</td>
+              <td class="label">Naran Bolu</td>
               <td class="colon">:</td>
-              <td class="value">{{ estudante.get_departamentu_display }}</td>
+              <td class="value">{{ estudante.naran_bolu|default:"-" }}</td>
             </tr>
             <tr>
               <td class="label">Data Moris</td>
@@ -403,6 +475,16 @@
               <td class="label">Sexu</td>
               <td class="colon">:</td>
               <td class="value">{{ estudante.get_sexu_display }}</td>
+            </tr>
+            <tr>
+              <td class="label">Departamentu</td>
+              <td class="colon">:</td>
+              <td class="value">{{ estudante.get_departamentu_display }}</td>
+            </tr>
+            <tr>
+              <td class="label">Talentu</td>
+              <td class="colon">:</td>
+              <td class="value">{{ estudante.talentu|default:"-" }}</td>
             </tr>
             <tr>
               <td class="label">Eskola Anterior</td>
