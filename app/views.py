@@ -2,31 +2,35 @@ import base64
 from datetime import date
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib.auth.decorators import login_required
 from django.core.files.base import ContentFile
-from django.views.decorators.cache import never_cache
 from django.core.paginator import Paginator
-from app.models import Estudante, FormEstudante
-import csv
-from django.http import HttpResponse
-import io
-import os
-import zipfile
-from django.utils.text import slugify
 from django.db.models import Count, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.cache import never_cache
+from app.models import Estudante, FormEstudante
 
 
+def hitung_idade(birth_date):
+    if not birth_date:
+        return None
+    today = date.today()
+    return today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
 
 
-# Create your views here.
+def simpan_foto_base64(estudante, image_data):
+    if image_data and ";base64," in image_data:
+        header, imgstr = image_data.split(";base64,", 1)
+        ext = header.split("/")[-1].split(";")[0] or "jpg"
+        file_name = f"foto_{estudante.naran}_{date.today()}.{ext}"
+        estudante.foto = ContentFile(base64.b64decode(imgstr), name=file_name)
 
 
 def login_process(request):
     if request.method == 'POST':
         username = request.POST.get('username')
         password = request.POST.get('password')
-        
+
         user = authenticate(request, username=username, password=password)
         if user is not None:
             login(request, user)
@@ -35,85 +39,78 @@ def login_process(request):
             messages.error(request, 'Username atau password salah. Silakan coba lagi.')
     return render(request, 'index.html')
 
+
 def logout_process(request):
     logout(request)
     return redirect('index')
 
+
+@never_cache
 @login_required(login_url='index')
 def RejistuEstudante(request):
     if request.method == 'POST':
         form = FormEstudante(request.POST, request.FILES)
-        # Ambil data gambar dari form
-        image_data = request.POST.get('image_data')  # Pastikan field ini ada di form HTML kamu
+        image_data = request.POST.get('image_data')
 
         if form.is_valid():
             estudante = form.save(commit=False)
 
-            # Proses penyimpanan gambar jika ada
             if image_data and ";base64," in image_data:
                 try:
-                    # Pisahkan header base64 dari datanya
-                    format, imgstr = image_data.split(';base64,')
-                    ext = format.split('/')[-1] # Ambil ekstensi (jpg/png)
-                    
-                    # Beri nama file unik berdasarkan nama siswa dan tanggal
-                    file_name = f"foto_{estudante.naran}_{date.today()}.{ext}"
-                    
-                    # Ubah teks base64 menjadi file asli
-                    data = ContentFile(base64.b64decode(imgstr), name=file_name)
-                    estudante.foto = data # Masukkan ke field 'foto' di Model
+                    simpan_foto_base64(estudante, image_data)
                 except Exception as e:
                     print(f"Error proses foto: {e}")
 
-            today = date.today()
-            birth_date = estudante.data_moris
-            idade = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
-            estudante.idade = idade
+            estudante.idade = hitung_idade(estudante.data_moris)
             estudante.save()
-
+            messages.success(request, "Dadus estudante rejistadu ho susesu.")
             return redirect('dashboard')
     else:
         form = FormEstudante()
-    return render(request, 'rejistu_estudante.html', {'form': form})
 
+    return render(request, 'rejistu_estudante.html', {
+        'form': form,
+        'edit_mode': False,
+    })
+
+
+@never_cache
 @login_required(login_url='index')
 def edit_estudante(request, pk):
     estudante_obj = get_object_or_404(Estudante, pk=pk)
 
-    if request.method == 'POST':        
+    if request.method == 'POST':
         form = FormEstudante(request.POST, request.FILES, instance=estudante_obj)
-
-        image_data = request.POST.get('image_data')  # Pastikan field ini ada di form HTML kamu
+        image_data = request.POST.get('image_data')
 
         if form.is_valid():
             est = form.save(commit=False)
 
             if image_data and ";base64," in image_data:
                 try:
-                    format, imgstr = image_data.split(';base64,')
-                    ext = format.split('/')[-1]
-                    file_name = f"foto_{est.naran}_{date.today()}.{ext}"
-                    data = ContentFile(base64.b64decode(imgstr), name=file_name)
-                    est.foto = data
+                    simpan_foto_base64(est, image_data)
                 except Exception as e:
                     print(f"Erru iha prosesa foto: {e}")
 
-            today = date.today()
-            birth_date = est.data_moris
-            est.idade = today.year - birth_date.year - ((today.month, today.day) < (birth_date.month, birth_date.day))
+            est.idade = hitung_idade(est.data_moris)
             est.save()
+            messages.success(request, "Dadus estudante atualizadu ho susesu.")
             return redirect('dashboard')
     else:
         form = FormEstudante(instance=estudante_obj)
 
     return render(request, 'rejistu_estudante.html', {
-        'form': form, 
-        'edit_mode': True})
+        'form': form,
+        'edit_mode': True,
+    })
 
+
+@never_cache
 @login_required(login_url='index')
 def delete_estudante(request, pk):
-    estudante = Estudante.objects.get(pk=pk)
+    estudante = get_object_or_404(Estudante, pk=pk)
     estudante.delete()
+    messages.success(request, "Dadus estudante hamoos ona.")
     return redirect('dashboard')
 
 
@@ -129,13 +126,11 @@ def dashboard(request):
     dept_labels = label_map('departamentu')
     mun_labels = label_map('munisipiu')
 
-    # ---- Table: newest first, search by name or department ----
     estudante = Estudante.objects.all().order_by('-id')
 
     search_query = (request.GET.get('search') or '').strip()
     if search_query:
         q = search_query.lower()
-        # also match the display name, not only the stored code
         dept_codes = [c for c, label in dept_labels.items() if q in str(label).lower()]
         estudante = estudante.filter(
             Q(naran__icontains=search_query)
@@ -145,14 +140,12 @@ def dashboard(request):
 
     page_obj = Paginator(estudante, 10).get_page(request.GET.get('page'))
 
-    # ---- KPI cards: one query instead of three ----
     totals = Estudante.objects.aggregate(
         total=Count('id'),
         mane=Count('id', filter=Q(sexu='M')),
         feto=Count('id', filter=Q(sexu='F')),
     )
 
-    # ---- Department chart: students per department, split by gender ----
     rows = (
         Estudante.objects
         .values('departamentu')
@@ -162,7 +155,6 @@ def dashboard(request):
         )
     )
 
-    # Use display names; merge blank/NULL departments into one "N/A" bar
     merged = {}
     for r in rows:
         code = r['departamentu']
@@ -175,7 +167,6 @@ def dashboard(request):
         merged.values(), key=lambda d: d['mane'] + d['feto'], reverse=True
     )
 
-    # ---- Munisipiu charts: students per municipality ----
     mun_rows = (
         Estudante.objects
         .values('munisipiu')
@@ -197,25 +188,36 @@ def dashboard(request):
         'total_estudante': totals['total'],
         'total_mane': totals['mane'],
         'total_feto': totals['feto'],
-        'departamentu_stats': departamentu_stats,   # feeds the department chart
-        'munisipiu_stats': munisipiu_stats,         # feeds the two munisipiu charts
+        'departamentu_stats': departamentu_stats,
+        'munisipiu_stats': munisipiu_stats,
         'estudante': page_obj,
     }
     return render(request, 'dashboard.html', context)
 
+
 @never_cache
 @login_required(login_url='index')
 def print_todos_kartaun(request):
+    dept_labels = label_map('departamentu')
     queryset = Estudante.objects.all().order_by('-id')
 
-    search_query = request.GET.get('search')
+    search_query = (request.GET.get('search') or '').strip()
     if search_query:
-        queryset = queryset.filter(naran__icontains=search_query)
+        q = search_query.lower()
+        dept_codes = [c for c, label in dept_labels.items() if q in str(label).lower()]
+        queryset = queryset.filter(
+            Q(naran__icontains=search_query)
+            | Q(departamentu__icontains=search_query)
+            | Q(departamentu__in=dept_codes)
+        )
 
     return render(request, 'print_kartaun.html', {
         'estudantes': queryset,
     })
 
+
+@never_cache
+@login_required(login_url='index')
 def kartaun_estudante(request, pk):
     estudante = get_object_or_404(Estudante, pk=pk)
     return render(request, 'kartaun.html', {'estudante': estudante})

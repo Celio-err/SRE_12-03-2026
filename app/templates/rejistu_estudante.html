@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="tet">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -47,18 +47,28 @@
         <form method="POST" enctype="multipart/form-data" class="p-8 space-y-6">
             {% csrf_token %}
 
+            {% if form.errors %}
+            <div class="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-1">
+                <p class="font-bold">Favor verifika fali dadus tuir mai ne'e:</p>
+                {{ form.errors }}
+            </div>
+            {% endif %}
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
                 {% for field in form %}
                 {% if field.name != 'foto' %}
                 <div class="flex flex-col space-y-2">
                     <label for="{{ field.id_for_label }}" class="text-xs font-bold text-gray-500 uppercase tracking-wider ml-1">
                         {{ field.label }}
+                        {% if not field.field.required %}
+                            <span class="text-gray-400 font-normal lowercase">(opsionál)</span>
+                        {% endif %}
                     </label>
                     <div class="w-full">
-                        {% if field.name == 'sexu' or field.name == 'data_moris' or field.name == 'departamentu' %}
+                        {% if field.field.widget.input_type == 'select' or field.name == 'data_moris' %}
                             {{ field }}
                         {% else %}
-                            <input type="{{ field.field.widget.input_type }}" 
+                            <input type="{{ field.field.widget.input_type|default:'text' }}" 
                                    name="{{ field.html_name }}" 
                                    id="{{ field.auto_id }}"
                                    value="{{ field.value|default_if_none:'' }}"
@@ -83,7 +93,7 @@
                         <input type="file" name="foto" id="file-upload" accept="image/*" class="!bg-white border-blue-200">
                     </div>
 
-                    <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">— KA —</div>
+                    <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wider">— OU —</div>
 
                     <!-- Opsi Kamera Langsung -->
                     <div class="w-full max-w-xs">
@@ -148,6 +158,13 @@
     const videoSelect = document.getElementById('videoSource');
     let currentStream;
 
+    function stopMediaTracks() {
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+            currentStream = null;
+        }
+    }
+
     // Jika pilih file dari perangkat, kosongkan hasil kamera & tampilkan preview
     file_upload.addEventListener('change', function() {
         if (this.files && this.files[0]) {
@@ -169,7 +186,7 @@
         }
     });
 
-   
+    // Validasi sebelum submit: cukup salah satu (file upload atau kamera) saat mode rejistu
     form_el.addEventListener('submit', function(e) {
         {% if not edit_mode %}
         const hasCameraPhoto = Boolean(image_input.value);
@@ -182,13 +199,6 @@
         }
         {% endif %}
     });
-
-    function stopMediaTracks() {
-        if (currentStream) {
-            currentStream.getTracks().forEach(track => track.stop());
-            currentStream = null;
-        }
-    }
 
     async function updateDeviceList() {
         try {
@@ -238,7 +248,6 @@
         } catch (err) {
             console.error("Error Kamera:", err);
             if (deviceId) {
-                console.warn("Mencoba membuka kamera default...");
                 startCamera("");
             } else {
                 alert("Kamera la bele loke: " + (err.message || err));
@@ -255,7 +264,6 @@
     });
 
     click_btn.addEventListener('click', function() {
-
         if (file_upload) file_upload.value = '';
 
         canvas.width = video.videoWidth || 640;

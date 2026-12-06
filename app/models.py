@@ -27,6 +27,9 @@ class Estudante(models.Model):
     departamentu = models.CharField(max_length=50, choices=DEPARTAMENTO_CHOICES)
     eskola_anterior = models.CharField(max_length=100)
     foto = models.ImageField(upload_to='foto_estudante/', null=True, blank=True)
+    naran_bolu = models.CharField(max_length=100, blank=True, null=True)
+    talentu = models.CharField(max_length=150, blank=True, null=True)
+    idade = models.IntegerField(blank=True, null=True)
 
     def __str__(self):
         return self.naran
@@ -34,7 +37,7 @@ class Estudante(models.Model):
 class FormEstudante(forms.ModelForm):
     class Meta:
         model = Estudante
-        fields = ['naran', 'data_moris', 'sexu', 'enderesu', 'munisipiu', 'departamentu', 'eskola_anterior', 'foto']
+        fields = ['naran', 'naran_bolu', 'data_moris', 'sexu', 'enderesu', 'munisipiu', 'departamentu', 'eskola_anterior', 'talentu', 'foto']
 
         widgets = {
             'data_moris': forms.DateInput(attrs={
