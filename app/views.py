@@ -36,7 +36,7 @@ def login_process(request):
             login(request, user)
             return redirect('dashboard')
         else:
-            messages.error(request, 'Username atau password salah. Silakan coba lagi.')
+            messages.error(request, 'Username ka password sala. Favor prenxe ho loos!')
     return render(request, 'index.html')
 
 

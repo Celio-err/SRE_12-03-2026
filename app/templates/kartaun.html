@@ -80,7 +80,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 20px 22px 30px;
+      padding: 18px 18px 28px;
     }
 
     /* --- Background Watermark Logo UNTL (diperbesar & pas di tengah) --- */
@@ -189,60 +189,64 @@
       align-items: center;
     }
 
-    /* Header UNTL / FECT */
+    /* Header UNTL (kiri) + Teks di Tengah + Logo Fakultas (kanan) */
     .card-header {
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 2px 8px;
+      margin-bottom: 6px;
       border-bottom: 1px solid #dce5f2;
     }
 
     .card-header img {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
       flex-shrink: 0;
     }
 
     .header-titles {
-      text-align: left;
-      line-height: 1.18;
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+      line-height: 1.25;
     }
 
     .header-univ {
-      font-size: 10.5px;
+      font-size: 8.6px;
       font-weight: 700;
       color: #122136;
       text-transform: uppercase;
-      letter-spacing: 0.2px;
+      white-space: nowrap;
     }
 
     .header-sub {
-      font-size: 8.5px;
+      font-size: 7.2px;
       font-weight: 600;
       color: #1663b2;
       text-transform: uppercase;
+      white-space: nowrap;
     }
 
     .header-card-type {
-      font-size: 8px;
-      font-weight: 500;
+      font-size: 9.5px;
       color: #5a677a;
+      text-align: center;
+      margin-bottom: 8px;
     }
 
     /* Foto Profil */
     .photo-frame {
-      width: 118px;
-      height: 130px;
+      width: 108px;
+      height: 120px;
       background-color: rgba(214, 218, 224, 0.85);
       border: 3px solid #ffffff;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
       overflow: hidden;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -265,11 +269,11 @@
 
     /* Nama Mahasiswa */
     .employee-name {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       color: #122136;
       letter-spacing: -0.2px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       text-align: center;
       line-height: 1.2;
     }
@@ -283,7 +287,7 @@
 
     .info-table td {
       font-size: 11px;
-      padding: 3px 0;
+      padding: 2.8px 0;
       color: #122136;
       vertical-align: top;
       line-height: 1.25;
@@ -331,7 +335,7 @@
 
   <!-- Tombol Aksi (Tidak ikut tercetak) -->
   <div class="action-bar">
-    <a href="{% url 'dashboard' %}" class="btn btn-back">Fila ba Dashboard</a>
+    <a href="{% url 'dashboard' %}" class="btn btn-back">← Fila ba Dashboard</a>
     <button type="button" onclick="window.print()" class="btn btn-print">Imprimi Kartaun</button>
   </div>
 
@@ -351,15 +355,16 @@
 
     <!-- Konten ID Card -->
     <div class="content">
-      <!-- Header Instansi / UNTL -->
+      <!-- Header Instansi: Logo UNTL (kiri) - Teks (tengah) - Logo Fakultas (kanan) -->
       <div class="card-header">
         <img src="{% static 'UNTL-1.png' %}" alt="Logo UNTL" onerror="this.style.display='none'">
         <div class="header-titles">
           <div class="header-univ">Universidade Nacional Timor Lorosa'e</div>
           <div class="header-sub">Faculdade Engenharia, Ciências e Tecnologia</div>
-          <div class="header-card-type">Kartaun Identidade Estudante</div>
         </div>
+        <img src="{% static 'FECT.jpeg' %}" alt="Logo Fakuldade" onerror="this.style.display='none'">
       </div>
+      <div class="header-card-type"><strong>Kartaun Identidade</strong></div>
 
       <!-- Foto Profil Dinamis -->
       <div class="photo-frame">
